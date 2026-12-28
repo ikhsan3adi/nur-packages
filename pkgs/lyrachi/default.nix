@@ -8,7 +8,7 @@
 }:
 
 let
-  version = "0.5.0";
+  version = "0.6.0";
 in
 rustPlatform.buildRustPackage {
   pname = "lyrachi";
@@ -20,10 +20,10 @@ rustPlatform.buildRustPackage {
     owner = "ikhsan3adi";
     repo = "lyrachi";
     tag = "v${version}";
-    hash = "sha256-lSAV2kstrxY2onDTwZrmQ6cA7yeDTI58Ha6QESuu0OI=";
+    hash = "sha256-zJnlVeyhthbtsjDNxHaW+WihC6T6ix2VRXStVd6FWMM=";
   };
 
-  cargoHash = "sha256-MdQevJjH31SsKKVKwxaBuuaxOIkFQo/BznXTseUG8Do=";
+  cargoHash = "sha256-JgBwNgONjPhIF6ts9QsVZ0TovjPtviQuWGIMNU0EZvY=";
 
   buildFeatures = [ "experimental-providers" ];
 
