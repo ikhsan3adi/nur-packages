@@ -47,7 +47,7 @@ stdenv.mkDerivation {
     install -Dm755 lyrachi $out/bin/lyrachi
     install -Dm644 LICENSE $out/share/licenses/lyrachi/LICENSE
     install -Dm644 README.md $out/share/doc/lyrachi/README.md
-    install -Dm644 Third-Party-Licenses $out/share/doc/lyrachi/Third-Party-Licenses
+    cp -r Third-Party-Licenses $out/share/doc/lyrachi/
 
     runHook postInstall
   '';
