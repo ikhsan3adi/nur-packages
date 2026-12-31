@@ -1,48 +1,62 @@
 {
   lib,
-  rustPlatform,
-  fetchFromGitHub,
-  pkg-config,
-  aws-lc,
-  sqlite,
+  stdenv,
+  fetchurl,
+  autoPatchelfHook,
+  glibc,
 }:
 
 let
-  version = "0.7.0";
+  version = "0.8.0";
+
+  # Release assets are built with `--features experimental-providers` on top of
+  # the default features, so the prebuilt binary matches what a source build
+  # would produce. Fetching it keeps the derivation free of a Rust toolchain
+  # and of `cargoHash` churn on every upstream release.
+  hashes = {
+    x86_64-linux = "sha256-BVFGyfpuwq7Te5huSQIlM8xGiUUJGw4Wj/AnaW6kveU=";
+    aarch64-linux = "sha256-pDujNwujWM5mCf2tfxBI1XcyjAlIEBGUUDHxOyUUDb4=";
+  };
+
+  asset = {
+    x86_64-linux = "x86_64-unknown-linux-gnu";
+    aarch64-linux = "aarch64-unknown-linux-gnu";
+  };
 in
-rustPlatform.buildRustPackage {
+stdenv.mkDerivation {
   pname = "lyrachi";
   inherit version;
 
-  __structuredAttrs = true;
-
-  src = fetchFromGitHub {
-    owner = "ikhsan3adi";
-    repo = "lyrachi";
-    tag = "v${version}";
-    hash = "sha256-cy4S/xPPnlgO5d09IeobwtgNeSY+kzt3rd4XaP/JwzY=";
+  src = fetchurl {
+    url = "https://github.com/ikhsan3adi/lyrachi/releases/download/v${version}/lyrachi-v${version}-${asset.${stdenv.hostPlatform.system}}.tar.gz";
+    hash = "sha256-${hashes.${stdenv.hostPlatform.system}}";
   };
 
-  cargoHash = "sha256-zo9MgWBWEv+QBXBgsYC4wvCAuCHFPvaUr5T0hpqm/dc=";
+  nativeBuildInputs = lib.optionals stdenv.hostPlatform.isLinux [ autoPatchelfHook ];
 
-  buildFeatures = [ "experimental-providers" ];
-
-  nativeBuildInputs = [ pkg-config ];
-
-  buildInputs = [
-    aws-lc
-    sqlite
+  buildInputs = lib.optionals stdenv.hostPlatform.isLinux [
+    glibc
+    stdenv.cc.cc.lib
   ];
 
-  # The check phase does not survive the nix sandbox: rustc segfaults
-  # compiling the test target, and CI saw 55 unrelated check failures.
-  # The full suite runs in the project's own CI on every commit.
-  doCheck = false;
+  sourceRoot = ".";
+
+  installPhase = ''
+    runHook preInstall
+
+    install -Dm755 lyrachi $out/bin/lyrachi
+    install -Dm644 LICENSE $out/share/licenses/lyrachi/LICENSE
+    install -Dm644 README.md $out/share/doc/lyrachi/README.md
+    install -Dm644 Third-Party-Licenses $out/share/doc/lyrachi/Third-Party-Licenses
+
+    runHook postInstall
+  '';
 
   meta = {
     description = "Synchronized lyrics with animated visual stages in your terminal";
     homepage = "https://github.com/ikhsan3adi/lyrachi";
     license = lib.licenses.gpl3Only;
+    sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
     maintainers = [
       {
         name = "Ikhsan Satriadi";
@@ -51,6 +65,9 @@ rustPlatform.buildRustPackage {
       }
     ];
     mainProgram = "lyrachi";
-    platforms = lib.platforms.linux ++ lib.platforms.darwin;
+    platforms = [
+      "x86_64-linux"
+      "aarch64-linux"
+    ];
   };
 }

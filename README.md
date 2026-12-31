@@ -26,3 +26,7 @@ nix-env -iA nur.repos.ikhsan3adi.lyrachi
 ```sh
 nix-build -A lyrachi
 ```
+
+The derivation installs the prebuilt Linux release asset, so no Rust
+toolchain is needed. macOS users should install the crate instead:
+`cargo install lyrachi`.
