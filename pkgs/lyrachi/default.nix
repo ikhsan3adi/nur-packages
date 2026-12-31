@@ -29,7 +29,7 @@ stdenv.mkDerivation {
 
   src = fetchurl {
     url = "https://github.com/ikhsan3adi/lyrachi/releases/download/v${version}/lyrachi-v${version}-${asset.${stdenv.hostPlatform.system}}.tar.gz";
-    hash = "sha256-${hashes.${stdenv.hostPlatform.system}}";
+    hash = hashes.${stdenv.hostPlatform.system};
   };
 
   nativeBuildInputs = lib.optionals stdenv.hostPlatform.isLinux [ autoPatchelfHook ];
